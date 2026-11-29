@@ -84,6 +84,12 @@ For a single project, use `.claude/skills/vibe-break/` (or your tool's equivalen
 ```markdown
 # Decision Log
 
+<!-- vibe-break log rules (keep this comment)
+- Before adding an entry, re-read this comment and Current state.
+- Add entries at the END. Never rewrite, reorder or delete older entries.
+- ...
+-->
+
 ## Current state
 - **Key decisions:** Vite + React, SQLite for storage, guest play first
 - **Project rules:** no commit without OK
@@ -97,6 +103,8 @@ For a single project, use `.claude/skills/vibe-break/` (or your tool's equivalen
 - **Status:** verified (unit tests 18/18), not deployed
 - **Open Questions / Next:** Confirm rounding rule with accounting.
 ```
+
+The short rules comment at the top is there on purpose. In long sessions, agents forget instructions from the start of the chat, but they always read the log before adding to it, so the format survives without you having to start a new chat. Commits get their own entry with the hash, and when you say you're tired or taking a break, you get a short handoff: done, half-done, log, git.
 
 Three unresolved entries with the same tag tell the agent it's in a loop. When the log gets long, ask the agent to "archive the decision log": older entries move to `.vibe-break/archive/`, the last 10 stay, and nothing is deleted.
 

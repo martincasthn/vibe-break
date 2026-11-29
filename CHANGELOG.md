@@ -1,5 +1,31 @@
 # Changelog
 
+## v1.5.0
+
+Built for how people really work: one long session, with no clearing in between. Agents forget rules from the start of a long chat, especially after the conversation is compacted, but they always read the log before adding to it. So the log now carries its own rules.
+
+- **Rules inside the log:** new logs start with a short `<!-- vibe-break log rules -->` comment (heading format, clock time, append-only, log every commit, archive offer). The agent re-reads the top of the log before every entry. Older logs get the comment inserted on the next append. Entries are never touched.
+- **Real times:** the time comes from the clock (`date` / `Get-Date`). For commits, the hash and time come from `git log -1`.
+- **Commits are logged:** right after every commit or push, the agent adds an entry with the hash, so the log never says "not committed" about committed work.
+- **Handoff when you step away:** "I'm tired", "taking a break", "going to sleep" and "back later" now trigger the Done / Half-done / Log / Git handoff, as well as "that's it for today".
+- **Knowledge graphs:** if the project has a Graphify report (`graphify-out/GRAPH_REPORT.md`), the agent should read it before broad searches. It never installs graph tools without asking.
+- **Fix:** a missing word in the log-creation rule ("Only if the read reports that the file does not exist, create…").
+
+### Tested before release (real `claude -p` sessions)
+
+| Scenario | Opus | Sonnet |
+|---|---|---|
+| One session, 5 turns: fix, add test, commit, add feature, "I'm tired, taking a break" | ✅ rules comment, 4/4 entries timed and formatted, commit hash logged, handoff on "tired" | ✅ same |
+| Commit entry time (after taking the time from git) | ✅ 21:20, matches the commit's 21:20:52 | ✅ 21:20, matches the commit's 21:20:44 |
+| v1.4 log (30 entries, no rules comment) | - | ✅ comment inserted, 30/30 entries kept verbatim |
+| Pre-v1.4 log (22 old-format entries) | - | ✅ comment and Current state inserted, 22/22 kept verbatim |
+
+Before the git-time fix, both models **guessed** the commit entry's time (21:19 while the clock said 21:18).
+
+**Not verified yet:**
+- **Graphify:** in a 4-file test project the agent searched the files directly instead of reading the report, which is a fair choice at that size. It needs a real large project to test.
+- In one run, Sonnet answered a "where is…?" question without loading vibe-break at all. Skill loading is still up to the model for question-style prompts.
+
 ## v1.4.1
 
 - **Fix (important): an existing log could still be overwritten.** In testing, Sonnet ran a plain `ls`, which hides the `.vibe-break/` folder, decided there was no log, and replaced a 22-entry log with a new one. Now the agent must read the exact path `.vibe-break/DECISION_LOG.md` right before creating the log, and may create it only if that read says the file doesn't exist. The check sits at the moment of action and doesn't depend on `ls` flags, hidden folders or the shell.

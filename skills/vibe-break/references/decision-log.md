@@ -17,6 +17,16 @@ Create the log automatically after the first completed change of a session, unle
 ```markdown
 # Decision Log
 
+<!-- vibe-break log rules (keep this comment)
+- Before adding an entry, re-read this comment and Current state.
+- Add entries at the END. Never rewrite, reorder or delete older entries.
+- Heading: ## [YYYY-MM-DD HH:MM] - Short title (time from the clock: `date` or `Get-Date`, never guessed)
+- Bullets: **Area / Tag**, **Change**, **Why / Context**, **Status** (written / verified + check / live), **Open Questions / Next**
+- Add an entry after every finished change and after every commit or push (hash and time from `git log -1 --format="%h %ci"`).
+- Update Current state when a key decision, rule or open item changes.
+- Over ~150 lines: offer to archive older entries to archive/ (only on the user's yes).
+-->
+
 ## Current state
 - **Key decisions:** <the 3–5 choices that shape the project, each a few words>
 - **Project rules:** <standing rules the user set, e.g. "no commit without OK">
@@ -43,9 +53,9 @@ Entry rules:
 
 ## Upgrading an older log
 
-Logs created before v1.4.0 have no `## Current state` block and may use a looser entry format. On the first append:
+Logs created before v1.5.0 have no rules comment, and logs before v1.4.0 also lack `## Current state`. On the first append:
 
-1. Insert a `## Current state` block (the four bullets above) directly below `# Decision Log`, filled from the existing entries: lasting decisions, standing user rules, and the latest open items.
+1. Insert whatever is missing directly below `# Decision Log`: the rules comment (copied exactly), then a `## Current state` block (the four bullets above) filled from the existing entries: lasting decisions, standing user rules, and the latest open items.
 2. Do not reformat, reorder, or rewrite older entries. Insert and append only.
 3. Append the new entry in the current format.
 
