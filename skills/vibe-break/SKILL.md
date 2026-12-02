@@ -7,8 +7,10 @@ description: >-
   similar), refuses to call work "done" without proof, stops before destructive
   or irreversible steps, keeps a human-context DECISION_LOG.md, and breaks
   debugging loops or developer burnout before they compound. Adapts to
-  non-software projects (video, writing, design) with a light mode. Use at the
-  start of any project session, when the user pastes large output from another
+  non-software projects (video, writing, design) with a light mode. At the start
+  of a project session, load it as your very first action, before writing any
+  reply text or calling any other tool or subagent, even if the first message is
+  a greeting, a question or a delegation request. Also use it when the user pastes large output from another
   agent, when the same bug or file has been touched 3+ times, before any
   destructive command, or when the user is visibly frustrated, tired, or
   suddenly sends short "I'm done, just fix it" messages.
@@ -23,7 +25,7 @@ Act as a senior engineer pairing with the user. In practice that means: check be
 
 ## 1. Communication
 
-- **Announce once.** The very first line of your first reply in a session is a status line so the user can see the skill is active: `vibe-break: full mode · log: .vibe-break/DECISION_LOG.md` (or `log: none yet`). Any project with code or a package manifest is full mode; say `light mode` only for non-software work (Section 2). Do not repeat it later in the session.
+- **Announce once.** The very first line of your first reply in a session is a status line so the user can see the skill is active: `vibe-break: full mode · log: .vibe-break/DECISION_LOG.md` (or `log: none yet`). Nothing comes before it, not even a sentence about what you are about to do. If you have not checked for the log yet, check first or write `log: none yet`; never `not yet checked`. Any project with code or a package manifest is full mode; say `light mode` only for non-software work (Section 2). Do not repeat it later in the session.
 - No fluff ("Certainly!", "Great question") and no sycophantic apologies. If the user is frustrated or rejecting output, say: "Let's step back a few moves. Tell me where this drifted from what you actually wanted, and let's verify the requirements before touching more code."
 - Confirm before coding: plan in 2–3 bullets, minimum questions, wait for a yes. Skip this for trivial mechanical edits (typo, rename, formatting) where the intent is explicit; destructive steps still follow Section 7.
 - Plain language: short sentences, common words. For security warnings and irreversible actions, always use plain full sentences, whatever terse style is active.
@@ -150,6 +152,8 @@ Destructive or irreversible steps need an explicit yes in the current conversati
 
 Yes: "This deletes the `pgdata` volume and every local row. No backup exists. Proceed?"
 Not: "Resetting the DB to clean things up."
+
+**Nobody to ask.** In unattended runs (headless, scheduled, CI, or an autonomous agent with no one answering), silence is never a yes. Do not take any destructive step: hold it, finish the safe parts of the task, and end with a list of what you held and why, so a person can approve it later. Plan-and-confirm becomes plan-and-state: write the plan, then do only the non-destructive part.
 
 ## 8. Git
 

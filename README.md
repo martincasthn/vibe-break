@@ -2,7 +2,7 @@
 
 **An Agent Skill that keeps AI coding sessions grounded.** It stops hallucination cascades, blocks blind copy-pastes between agents, locks the agent onto your real tech stack, routes library questions to live docs, and calls a timeout when you're stuck in a debugging loop.
 
-Works with any [Agent Skills](https://agentskills.io)-compatible tool: Claude Code, Cursor, OpenCode, Codex and others.
+Written for any [Agent Skills](https://agentskills.io)-compatible tool (Claude Code, Codex, Cursor, OpenCode, Hermes Agent, OpenClaw and others). **Tested so far:** Claude Code (every release, Opus and Sonnet in real headless sessions) and Codex (real-project use). Other tools read the same `SKILL.md` format but haven't been tested yet; reports are welcome.
 
 ## Install
 
@@ -42,9 +42,15 @@ vibe-break: off
 |------|-------------|
 | Claude Code | `~/.claude/skills/vibe-break/` |
 | Cursor | `~/.cursor/skills/vibe-break/` |
-| Shared (`.agents`) | `~/.agents/skills/vibe-break/` |
+| Shared (`.agents`): Codex, OpenClaw and others | `~/.agents/skills/vibe-break/` |
+| OpenClaw (its own folder) | `~/.openclaw/skills/vibe-break/` |
+| Hermes Agent | `~/.hermes/skills/<category>/vibe-break/` |
 
 For a single project, use `.claude/skills/vibe-break/` (or your tool's equivalent) inside the repo instead.
+
+**One copy for several tools:** OpenClaw reads `~/.agents/skills/` by default. Hermes Agent can read it too if you add it to its config (`skills:` → `external_dirs:` → `- ~/.agents/skills`). Paths come from each tool's docs ([Hermes](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills), [OpenClaw](https://docs.openclaw.ai/tools/skills)); neither has been tested with vibe-break yet.
+
+**Autonomous and unattended agents** (Hermes, OpenClaw, scheduled or CI runs): there is often nobody to answer "proceed?". vibe-break never treats silence as a yes. It holds destructive steps, finishes the safe part, and ends with a list of what it held for a person to approve.
 
 ## The problem → the fix
 

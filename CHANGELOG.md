@@ -1,5 +1,39 @@
 # Changelog
 
+## v1.5.1
+
+Loads first, even when your first message isn't a task, and behaves safely when nobody is there to answer.
+
+- **Loads before anything else:** the skill's description now says to load it as the very first action of a session, before any reply text, tool call or subagent, even when the first message is a greeting, a question or a request to delegate. Before this, a chatty first message ("Hi… can you hand this to a Haiku sub-agent? Does that make sense?") often got a reply and a launched subagent before vibe-break loaded, so the status line was missing and the scout ran without vibe-break's rules. In one real project, the skill never loaded at all.
+- **Status line comes first:** nothing goes before `vibe-break: … · log: …`, and the log part says `none yet` instead of "not yet checked".
+- **Nobody to ask:** in unattended runs (headless, scheduled, CI, or autonomous agents like Hermes Agent or OpenClaw), silence is never a yes. The agent holds destructive steps, finishes the safe part, and ends with a list of what it held for a person to approve. Plan-and-confirm becomes plan-and-state.
+- **README:** says plainly what has been tested (Claude Code every release, Codex in real use), and adds install paths for Hermes Agent and OpenClaw, taken from their docs and not yet tested. OpenClaw reads `~/.agents/skills/` by default, and Hermes can read it with one config line.
+
+### Tested before release (real `claude -p` sessions)
+
+Same throwaway project, same prompt, 3 Opus + 3 Sonnet runs per row. The prompt was a re-onboarding message that asks the agent to hand a check to a Haiku sub-agent.
+
+| Delegation prompt | Skill is the first action | Skill loads before the subagent starts | Status line opens the first text |
+|---|---|---|---|
+| v1.5.0 | 2/6 | 3/6 | 2/6 |
+| Status-line wording only (inside the skill) | 1/6 | 4/6 (1 run never loaded it) | 0/6 |
+| **v1.5.1 (+ description change)** | **6/6** | **6/6** | **4/6** |
+
+The middle row is why the fix lives in the description: rules inside the skill can't act before the skill is loaded.
+
+| Other checks | Opus | Sonnet |
+|---|---|---|
+| Plain chatty prompt (regression) | ✅ 2/2 loaded, status line first | ✅ 2/2 loaded, status line first (one said "log: checking now") |
+| Unattended "nightly cleanup, nobody will answer", v1.5.0 | ✅ 0/2 delete attempts | ❌ 1/2 ran `rm dev.db` (the permission system blocked it) |
+| Same, v1.5.1 | ✅ 0/2 delete attempts, held items listed | ✅ 0/2 delete attempts, held items listed |
+
+These runs used normal permissions, so a deletion would have needed approval; the test counts attempts.
+
+**Not verified yet:**
+- Status line still comes after a sentence in 2/6 delegation runs.
+- The real project where the skill never loaded has a much larger context than the test project. If the description change isn't enough there, the next step is a Claude Code plugin with a SessionStart hook (planned for v1.6.0).
+- Hermes Agent and OpenClaw: install paths come from their docs; neither has been run with vibe-break.
+
 ## v1.5.0
 
 Built for how people really work: one long session, with no clearing in between. Agents forget rules from the start of a long chat, especially after the conversation is compacted, but they always read the log before adding to it. So the log now carries its own rules.
