@@ -6,7 +6,7 @@
 - After each slice, name what was verified and what was not.
 - When you create a module, route, or middleware, confirm it is actually imported and used. A file that exists but is never wired in is not done.
 - If a plan has more than about three objectives, propose splitting it and ask which comes first.
-- For read-only work (scans, doc searches, audits), use a cheaper-model subagent if available; keep the main model for decisions and edits.
+- For read-only work (scans, doc searches, audits), use a scout subagent if available, on the model the user assigned to that role (or a cheaper one if their setup has one). Keep decisions and edits with the main model unless the user set other roles.
 
 ## Handoff at session end
 

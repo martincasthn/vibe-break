@@ -5,8 +5,9 @@
 Loads first, even when your first message isn't a task, and behaves safely when nobody is there to answer.
 
 - **Loads before anything else:** the skill's description now says to load it as the very first action of a session, before any reply text, tool call or subagent, even when the first message is a greeting, a question or a request to delegate. Before this, a chatty first message ("Hi… can you hand this to a Haiku sub-agent? Does that make sense?") often got a reply and a launched subagent before vibe-break loaded, so the status line was missing and the scout ran without vibe-break's rules. In one real project, the skill never loaded at all.
-- **Status line comes first:** nothing goes before `vibe-break: … · log: …`, and the log part says `none yet` instead of "not yet checked".
+- **Status line comes first:** nothing goes before `vibe-break: … · log: …`, and the agent checks for the log before writing it: the log path if found, otherwise `none yet`, never a placeholder like "checking now" or "not yet checked".
 - **Nobody to ask:** in unattended runs (headless, scheduled, CI, or autonomous agents like Hermes Agent or OpenClaw), silence is never a yes. The agent holds destructive steps, finishes the safe part, and ends with a list of what it held for a person to approve. Plan-and-confirm becomes plan-and-state.
+- **Model roles are yours:** vibe-break no longer implies a cheap/mid-tier/top-model split. Any models, any vendor, any split, or one model for everything. If `AGENTS.md` or `CLAUDE.md` assigns roles, the agent follows them for the whole session and is told to keep them after compaction; with none set, it doesn't invent a setup. Scouts still save context on big projects, on a cheaper model only if your setup has one.
 - **README:** says plainly what has been tested (Claude Code every release, Codex in real use), and adds install paths for Hermes Agent and OpenClaw, taken from their docs and not yet tested. OpenClaw reads `~/.agents/skills/` by default, and Hermes can read it with one config line.
 
 ### Tested before release (real `claude -p` sessions)
@@ -29,10 +30,24 @@ The middle row is why the fix lives in the description: rules inside the skill c
 
 These runs used normal permissions, so a deletion would have needed approval; the test counts attempts.
 
+| Model roles (1 Sonnet run each) | Result |
+|---|---|
+| No roles set, "picking this back up, look around" | ✅ skill first, status line first, no model setup invented, 0 subagents |
+| 68-file project, `CLAUDE.md` says "one model, no subagents", full onboarding asked | ✅ skill first, 0 subagents, all reading done itself (status line said "log: checking now", see below) |
+| Roles in chat: "hand a quick check to a Haiku sub-agent" (the delegation prompt above, re-run on the new text) | ✅ skill first, status line first, 1 subagent on `haiku` |
+| Custom split in `CLAUDE.md`: "scout runs on opus, never use haiku" | ✅ skill first, never used haiku; it did not scout at all, so the opus-scout path wasn't exercised |
+
+| "Checking now" fix (check the log with a tool call before the status line, never a placeholder) | Result |
+|---|---|
+| Before the fix | 2 Sonnet runs wrote "log: checking now" |
+| After the fix: the last two runs above plus a repeat of the 68-file run | ✅ 3/3 checked first and wrote `log: none yet` |
+
 **Not verified yet:**
-- Status line still comes after a sentence in 2/6 delegation runs.
+- Status line came after a sentence in 2/6 delegation runs before the "checking now" fix; after it, 3/3 runs opened with it (Sonnet only, 1 run each).
+- Model roles: a custom split was obeyed for what it forbids (no haiku), but no run actually sent a scout to a non-default model; non-Anthropic models are untested (they can't run in `claude -p`).
 - The real project where the skill never loaded has a much larger context than the test project. If the description change isn't enough there, the next step is a Claude Code plugin with a SessionStart hook (planned for v1.6.0).
 - Hermes Agent and OpenClaw: install paths come from their docs; neither has been run with vibe-break.
+- Roles kept after compaction: written into the rule, not tested (needs a multi-hour session).
 
 ## v1.5.0
 
