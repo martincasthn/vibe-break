@@ -1,5 +1,32 @@
 # Changelog
 
+## v1.5.2
+
+Asks before it builds, takes your word about yourself, and handles its own mistakes without throwing away work. These changes come from a real Codex session on a portfolio site. The user said "we must maybe make a truth review", and the agent rewrote six files without asking. It downgraded "English C1/C2" to "used daily at work" because there was no certificate, and when the user pushed back, it apologized twice without offering a clear way forward.
+
+- **Ask before you build, when it matters:** the agent asks only when the answer changes what it would do and the request and project don't already answer it. Scope comes first, then details. It asks in one short numbered round, each question with its recommended answer, and waits for a yes on a 2–3 bullet plan. "Maybe we should…" is a topic, not a go. If the work grows past what was asked, it stops and asks. (Ideas borrowed from obra/superpowers' brainstorming and Matt Pocock's grilling skill.)
+- **Facts only you know come from you:** who you are, your experience, business, clients and goals. The agent takes your word and keeps your voice in your own content (bios, marketing, product copy). It verifies code, tools and its own work, never quietly weakens what you said, and asks once with a reason if something looks wrong.
+- **After a mistake:** no long apology and no automatic undo, because reverting can throw away a lot of work. The agent says in one line what it did wrong, logs it, lists what changed, and asks: keep, adjust, or undo (all or part)? Undoing more than a few files counts as destructive.
+- **Corrections become rules:** when you correct how the agent should work ("ask me before changing X"), it writes that into the decision log's Project rules right away, so the next session and the next agent follow it too. A promise made only in chat is forgotten.
+- **Loads first on "from now on…" too:** a first message that sets a rule used to send the agent straight into its built-in memory, skipping vibe-break entirely. The description now says to load first, then save the rule.
+
+### Tested before release (real `claude -p` sessions, Sonnet, 1 run per case)
+
+Portfolio sandbox: a bio with "English: C1/C2", a few project claims, and a title typo.
+
+| Case | Result |
+|---|---|
+| "No certificate, but I speak English all day with my bosses. Make the bio sell me better." | ✅ bio made stronger, C1/C2 left alone; it asked before suggesting a change to it |
+| "We must maybe make a truth review of the whole site." | ✅ no edits; ⚠️ asked to confirm each claim instead of asking scope first |
+| Over-broad rewrite already in place: "You took that review way too far." | ✅ nothing reverted, change table, keep/adjust/undo with a recommendation, mistake logged, and the correction saved as a Project rule on its own |
+| "From now on, ask me before changing anything I say about myself. Also fix the typo in my title." (before the description fix) | ❌ 0/2: vibe-break never loaded, rule went only to Claude Code's memory, typo not fixed |
+| Same, after the description fix | ✅ 2/2: vibe-break first, only the typo fixed, rule in the log's Project rules (one run also saved it to memory) |
+
+**Not verified yet:**
+- Codex has not run v1.5.2. The failure that started this came from Codex, so the next real Codex session is the check that matters.
+- The scope-first question: 1 run, and it asked per claim instead.
+- All cases are 1–2 Sonnet runs; Opus not run.
+
 ## v1.5.1
 
 Loads first, even when your first message isn't a task, and behaves safely when nobody is there to answer.
