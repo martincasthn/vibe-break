@@ -20,7 +20,7 @@ Create the log automatically after the first completed change of a session, unle
 <!-- vibe-break log rules (keep this comment)
 - Before adding an entry, re-read this comment and Current state.
 - Add entries at the END. Never rewrite, reorder or delete older entries.
-- Heading: ## [YYYY-MM-DD HH:MM] - Short title (time from the clock: `date` or `Get-Date`, never guessed)
+- Heading: ## [YYYY-MM-DD HH:MM] - Short title (run `date` or `Get-Date` right before writing each entry; never guess or reuse an earlier time)
 - Bullets: **Area / Tag**, **Change**, **Why / Context**, **Status** (written / verified + check / live), **Open Questions / Next**
 - Add an entry after every finished change and after every commit or push (hash and time from `git log -1 --format="%h %ci"`).
 - Update Current state when a key decision, rule or open item changes.

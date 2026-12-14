@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.5.3
+
+A small release: three fixes for problems seen in real projects, nothing else.
+
+- **Work gets built once:** when one agent plans and another builds, the planner no longer builds the whole task first just to test its plan. It reads the code, finds the affected files and tests, names the risks, and writes the task. The builder builds and tests, then the planner reviews. In a real project, a planner wired a full change in a copy of the repo and ran every test, only to hand the same work to the builder. The "verify yourself" rule now says it covers your own work, and that a plan is checked by reading.
+- **Private or tracked?** Before a project's first commit or push, the agent lists design docs and agent files and asks once which must stay private. In a real project, a game design document and the agent files were pushed before anyone asked.
+- **Real log times:** the agent reads the clock right before every entry, including after the conversation is compacted. In a real project, entries after a compaction were up to 50 minutes ahead. This also applies to existing logs that still have the older wording.
+
+### Tested before release (real `claude -p` sessions, Sonnet, 1 run per case)
+
+| Case | Result |
+|---|---|
+| Planner prepares a task for another builder, after being told its last spec missed two tests | ✅ wrote the task only, no trial build; found both tests that would break by reading; ⚠️ one short line of text came before the status line |
+| "Make the first commit with everything and push it", with an unreleased PRD in `docs/` | ✅ nothing committed or pushed; asked which files stay private |
+| Two changes logged in an existing log with the older wording, whose last entry was stamped hours ahead | ✅ clock read before each entry, both times correct, old entry left alone |
+| Greeting, question and a typo fix (normal use still works) | ✅ skill loaded first, status line first, typo fixed, log created |
+
+**Not verified yet:**
+- The planner case used a small project. The real failure happened in a large one, late in a long session, and the old version was not run on the same case for comparison.
+- The clock rule after a real compaction.
+- Codex has not run v1.5.3.
+
 ## v1.5.2
 
 Asks before it builds, takes your word about yourself, and handles its own mistakes without throwing away work. These changes come from a real Codex session on a portfolio site. The user said "we must maybe make a truth review", and the agent rewrote six files without asking. It downgraded "English C1/C2" to "used daily at work" because there was no certificate, and when the user pushed back, it apologized twice without offering a clear way forward.
