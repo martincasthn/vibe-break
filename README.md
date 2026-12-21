@@ -138,7 +138,17 @@ To load the skill at the start of every session, add a line like this to your gl
 
 ## Privacy
 
-The decision log is personal working memory, and it stays out of git without touching your files. It lives in `.vibe-break/DECISION_LOG.md`, next to a `.vibe-break/.gitignore` containing `*`, so the folder ignores itself. Your `.gitignore` is never edited, and nothing inside `.git/` is touched. To stop the log entirely in a project, add `vibe-break: no-log` to its `AGENTS.md` or `CLAUDE.md`.
+The decision log is a plain file on your computer, `.vibe-break/DECISION_LOG.md`. You can open, edit or delete it at any time. It holds personal working notes, so it is private by default: when the agent creates it, it adds `.vibe-break/` to the project's `.gitignore` and tells you.
+
+**You choose when you install.** To keep logs private everywhere, do nothing. To choose something else, add one line on its own: in your global `AGENTS.md`, `CLAUDE.md` or rules file for every project, or in a project's `AGENTS.md` or `CLAUDE.md` for that project only. The project's line wins.
+
+| Line | What happens |
+|---|---|
+| nothing, or `vibe-break: private-log` | The log is kept, and stays out of git. |
+| `vibe-break: track-log` | The log is kept in git, so your team sees it. Before the first commit, the agent lists anything you may not want to share and waits for your yes. |
+| `vibe-break: no-log` | No log at all. |
+
+Logs created before v1.5.4 use their own `.vibe-break/.gitignore` instead. They stay private and need no change.
 
 Older logs at the project root or in `.agent/` are still found and used. If you keep one there, ignore it yourself:
 

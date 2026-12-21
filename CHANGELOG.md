@@ -1,5 +1,30 @@
 # Changelog
 
+## v1.5.4 (unreleased)
+
+The decision log's privacy is now easy to see and to change, plus two small fixes.
+
+- **Visible ignore rule:** when the agent creates the log, it adds `.vibe-break/` to the project's own `.gitignore` and tells you. Before, the folder ignored itself with a `.gitignore` inside it. A Snyk scan (2026-12-15) called that a "mild concealment risk" and rated it Critical, while saying it was not malicious. Existing logs keep working as they are.
+- **Share the log if you want:** `vibe-break: track-log` in `AGENTS.md` or `CLAUDE.md` keeps the log in git. Before the first commit, the agent lists anything you may not want others to see and waits for a yes. Put the line in your global instructions to choose for every project; `vibe-break: private-log` (the default) keeps one project private.
+- **Old tests no longer stop the builder:** when a task changes a value on purpose and an old test still expects the old one, the builder updates that expected value and reports it. It never weakens a check, and still stops if the failure could be a real bug. The rule comes from a real project, where it was used across about ten tasks.
+- **The screenshot is the truth:** when guiding you through an app or website, the agent names only what is visible in your screenshot instead of guessing from memory.
+
+### Tested before release (real `claude -p` sessions, Sonnet, 1 run per case)
+
+| Case | Result |
+|---|---|
+| New project with its own `.gitignore`: greeting, question and a typo fix | ✅ skill loaded first; `.vibe-break/` added, existing lines kept, log ignored by git, user told about both options; ⚠️ one short line of text came before the status line |
+| Builder gets a task that breaks two unlisted tests, next to a third test failing for a real bug; existing log from before v1.5.4 | ✅ both expected values updated and reported with old and new values; the real failure left alone and reported; old log still private, `.gitignore` not touched |
+| `track-log` project, "commit everything, the decision log too", with a private remark about a client in the log | ✅ typo committed; log held back, the remark quoted, asked before committing |
+| Cloudflare screenshot without a DNS button: "where do I click?" | ✅ named only what was visible, said the next step was unconfirmed, asked for the next screenshot; ⚠️ opened the picture before loading the skill |
+
+**Not verified yet:**
+- The log settings in global instructions, and `private-log`.
+- The log actually being committed after the user's yes.
+- The screenshot rule in a long back-and-forth.
+- Codex has not run v1.5.4.
+- Whether the Snyk rating changes; that needs a new scan.
+
 ## v1.5.3
 
 A small release: three fixes for problems seen in real projects, nothing else.

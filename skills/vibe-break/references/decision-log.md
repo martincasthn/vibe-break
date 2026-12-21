@@ -8,9 +8,20 @@ Git tracks *what* changed. The log tracks *why*, and the human context behind it
 
 Create the log automatically after the first completed change of a session, unless `AGENTS.md` or `CLAUDE.md` says `vibe-break: no-log` or `vibe-break: off`, or a log already exists (in `.vibe-break/`, the root, or `.agent/`).
 
-- Write it to `.vibe-break/DECISION_LOG.md`, and create `.vibe-break/.gitignore` containing a single line: `*`. The folder ignores itself, so nothing tracked is edited and nothing inside `.git/` is touched (many agents block writes there).
-- Tell the user in one line that it was started and how to turn it off.
-- If hiding it fails for any reason, keep the log anyway and say what failed. Never skip the log because of that step.
+- First add the line `.vibe-break/` to the project's `.gitignore` (create the file if there is none, keep every existing line), then write `.vibe-break/DECISION_LOG.md`. Skip the `.gitignore` step if the folder is already ignored or `vibe-break: track-log` is set. Touch nothing inside `.git/`.
+- Tell the user in one line that the log was started, that `.gitignore` was edited, and how to share the log or turn it off.
+- If the `.gitignore` edit fails, keep the log and tell the user it is not ignored yet, so it doesn't get committed by accident.
+- Logs from before v1.5.4 have their own `.vibe-break/.gitignore` containing `*`. That still works: leave it as it is.
+
+## Private or shared
+
+Private is the default (`vibe-break: private-log`): the log holds personal working notes. The user can share it in git with `vibe-break: track-log` in `AGENTS.md` or `CLAUDE.md`. The same line in the user's global instructions sets their choice for every project; a project's own line wins. If the user asks for that in chat, offer to add the line. Then:
+
+1. Before the log is committed for the first time, read it and list anything the user may not want others to see (names, clients, moods, private plans, anything that looks like a secret). Wait for a yes. Anything pushed stays in the history.
+2. Remove what ignores it: the `.vibe-break/` line in `.gitignore`, or an older `.vibe-break/.gitignore`.
+3. From then on, write entries for the whole team: decisions and reasons, no moods or personal remarks.
+
+To make a shared log private again, remove the `track-log` line, ignore the folder, and run `git rm --cached` on the log (the local file stays). Earlier commits still contain it; say so.
 
 ## Template (copy exactly)
 
@@ -74,4 +85,4 @@ When the file passes about 150 lines, offer once per session: "The decision log 
 3. Refresh the "Current state" block so nothing important lives only in the archive.
 4. Tell the user in one line: "Archived older log entries to `.vibe-break/archive/`; nothing was deleted."
 
-The log is personal working memory and stays out of version control. Never commit it unless the user asks.
+Never commit the log unless the user asked for it or `vibe-break: track-log` is set.
